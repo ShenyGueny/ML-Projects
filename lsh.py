@@ -1,7 +1,11 @@
 from random import shuffle
+
+from sqlalchemy.dialects.postgresql import array
+
 # example strings
-a = "I need a job"
+a = "I need a job and an internship so I can get money"
 b = "I love my girlfriend she is the best"
+c = "a "
 
 # user_input = input("enter a message: ")
 
@@ -14,36 +18,59 @@ def shingle(text: str, k: int):
 
 set_a = shingle(a, 2)
 set_b = shingle(b, 2)
-print(set_a)
-print(set_b)
+set_c = shingle(c, 2)
+#print(set_a)
+#print(set_b)
 
 # 2: define vocab
 vocab = set_a.union(set_b)
+vocab = vocab.union(set_c)
 
-# 3: Created Zero Vectors and 1hot
+# 3: 1hot
 a_1hot = [1 if x in set_a else  0 for x in vocab]
 b_1hot = [1 if x in set_b else 0 for x in vocab]
+c_1hot = [1 if x in set_c else 0 for x in vocab]
+
 
 #print(a_1hot)
 #print(b_1hot)
 
 # 4 mini hash to get signature
-def miniHash(vocab: set, target: set, k: int):
-    # ultimately returns the signature set
-    signature = []
+# to get the signature we must:
+# 1: generate randomized arrays with numbers from 1-size of the vocab list
+# 2: compare the randomized arrays against a 1 hot to find the first index of the array with a 1
+# generating randomized hashing sets
+def generate_min_hash_set(size: int):
+    hash_list = list(range(1, size+1))
+    shuffle(hash_list)
+    return hash_list
 
-    # k determines how many signatures there are
+# generate an array of size k full of randomized min hash sets
+def build_min_hash_array(vocab_size:int, k:int):
+    hash_array = []
     for i in range(k):
+        min_hash_set = generate_min_hash_set(vocab_size)
+        hash_array.append(min_hash_set)
+    return hash_array
 
-        # generate a list of integers from 1 to the size of the vocab
-        hashList = list(range(1, len(vocab) + 1))
-        shuffle(hashList)  # shuffle this so that it is randomized
+min_hash_array = build_min_hash_array(len(vocab), 7) # this array should stay constant and not be randomized again
 
-        # if we found the closest match, then append to signature set
-        for i in range(1, len(vocab) + 1):
-            index = hashList.index(i)
-            if target[index] == 1:
+# generates a signature for the LSH
+def generate_signature(vocab_size:int, hash_array:array, target:array):
+
+    signature = [] # this will store the signatures, it should be of size k
+    for hash_vector in hash_array:
+        for i in range(1, len(hash_vector)+1):
+            idx = hash_vector.index(i)
+            if target[idx] == 1:
                 signature.append(i)
-                break
+                break # 1 hashing vector will only produce 1 signature, break when the first one is found
 
-    return set(signature)
+    return signature
+
+
+
+sig1 = generate_signature(len(vocab), min_hash_array, a_1hot)
+sig2 = generate_signature(len(vocab), min_hash_array, b_1hot)
+sig3 = generate_signature(len(vocab), min_hash_array, c_1hot)
+print(sig1,"\n",sig2, "\n",sig3)
