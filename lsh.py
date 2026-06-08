@@ -73,4 +73,13 @@ def generate_signature(vocab_size:int, hash_array:array, target:array):
 sig1 = generate_signature(len(vocab), min_hash_array, a_1hot)
 sig2 = generate_signature(len(vocab), min_hash_array, b_1hot)
 sig3 = generate_signature(len(vocab), min_hash_array, c_1hot)
-print(sig1,"\n",sig2, "\n",sig3)
+# print(sig1,"\n",sig2, "\n",sig3)
+
+"""
+The LSH function it self seperates signature data into a multi step filter braket: 
+1: Each signature is divided into B number of sub vectors 
+2: Each sub vector is put through a hash function (this hash function has to be consistent for other signatures' sub vectors)
+3: Compare each values and see where they are paired, thoes paired tgt are called candidate pairs 
+"""
+def generate_sub_vector(vector:array, b:int): # b is how many subvectors you want to generate
+    sub_vector = []
