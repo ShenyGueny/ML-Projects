@@ -68,8 +68,6 @@ def generate_signature(vocab_size:int, hash_array:array, target:array):
 
     return signature
 
-
-
 sig1 = generate_signature(len(vocab), min_hash_array, a_1hot)
 sig2 = generate_signature(len(vocab), min_hash_array, b_1hot)
 sig3 = generate_signature(len(vocab), min_hash_array, c_1hot)
